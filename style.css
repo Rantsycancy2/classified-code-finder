@@ -8,7 +8,6 @@
   --red: light-dark(#a3171c, #7f1418);
   --on: #fff;
   --drum: #171211;
-  --accent: light-dark(#a3171c, #ff9a8f);
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -55,7 +54,7 @@ h3 {
   font-size: 21px;
   line-height: 1.15;
   font-weight: 600;
-  margin: 0;
+  margin: 0 0 12px;
 }
 p {
   margin: 0;
@@ -70,6 +69,7 @@ main {
 .ask,
 .out,
 
+/* Help and the accuracy bars */
 /* Help and the accuracy bars */
 .more {
   padding: clamp(22px, 3.4vw, 48px) max(16px, 3.4vw);
@@ -179,14 +179,6 @@ button:disabled {
   border-top: 2px solid var(--rule);
   padding: 16px 0 18px;
 }
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
 .row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -226,19 +218,6 @@ button:disabled {
   letter-spacing: 0.08em;
 }
 
-/* Timing line under the results */
-.foot {
-  border-top: 2px solid var(--rule);
-  padding-top: 14px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  align-items: center;
-  justify-content: space-between;
-}
-.foot p {
-  flex: 1 1 260px;
-}
 .more {
   border-top: 2px solid var(--rule);
   display: grid;

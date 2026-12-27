@@ -5,7 +5,7 @@
     <title>Classified code finder</title>
     <meta
       name="description"
-      content="A calculator for the four code panel codes on the Black Ops 4 Zombies map Classified. The player types their PC uptime at the reset, the four numbers on the War Room panel and one code they found, and it lists the two likeliest full sets with the hits needed for each number. Red and white page with black number drums. Also called a Winter's Howl code calculator or RNG helper."
+      content="A calculator for the four code panel codes on the Black Ops 4 Zombies map Classified. The player types the four numbers on the War Room panel and two codes they found, and it works out the other two, with the hits needed for each number. Red and white page with black number drums. Also called a Winter's Howl code calculator or RNG helper."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link
@@ -18,34 +18,28 @@
     <main>
       <section class="ask">
         <h1>Classified code finder</h1>
-        <p>Find one code and get the other three, for Black Ops 4 Zombies.</p>
-        <div class="field">
-          <label for="uptime">PC uptime at the reset</label>
-          <p class="hint">Task Manager, Performance, CPU, Up time. Read it at the same moment every game.</p>
-          <input
-            id="uptime"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="5:07:49:47"
-            aria-describedby="status"
-          />
-        </div>
+        <p>Find two codes and get the other two, for Black Ops 4 Zombies.</p>
         <div class="field">
           <label for="dials">Numbers on the code panel</label>
           <p class="hint">War Room, lower level. Read them left to right before anyone hits the panel.</p>
-          <input id="dials" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" />
+          <input
+            id="dials"
+            inputmode="numeric"
+            maxlength="4"
+            autocomplete="off"
+            placeholder="0000"
+            aria-describedby="status"
+          />
         </div>
         <fieldset class="field">
-          <legend>Main Offices code</legend>
-          <p class="hint">
-            Any other full code works too, and extra digits help. Use ? for a digit you can’t read.
-          </p>
+          <legend>Codes you have found</legend>
+          <p class="hint">Codes 1 and 2 are enough. Any others work too. Use ? for a digit you can’t read.</p>
           <div class="codes">
-            <label for="code2"
-              >2 Der Riese<br />Main Offices<input id="code2" maxlength="4" autocomplete="off"
-            /></label>
             <label for="code1"
               >1 Shi No Numa<br />by spawn<input id="code1" maxlength="4" autocomplete="off"
+            /></label>
+            <label for="code2"
+              >2 Der Riese<br />Main Offices<input id="code2" maxlength="4" autocomplete="off"
             /></label>
             <label for="code3"
               >3 Shangri-La<br />Weapon Testing<input id="code3" maxlength="4" autocomplete="off"
@@ -61,67 +55,54 @@
         <h2>Enter these on the panel</h2>
         <p id="status" role="status"></p>
         <div id="sets"></div>
-        <div class="foot">
-          <p id="timing"></p>
-          <button id="forget" type="button" hidden>Forget timing</button>
-        </div>
       </section>
     </main>
     <section class="more">
       <div>
         <h2>How to use it</h2>
         <ol>
-          <li>Restart the map and note the uptime, to the second.</li>
-          <li>Read the panel and the Main Offices code, then type them in.</li>
+          <li>Read the four numbers on the code panel and type them in.</li>
+          <li>Add code 1 from the portraits by spawn and code 2 from the desk in the Main Offices.</li>
           <li>
             Turn the power on. Hit each number the times shown, then press the panel’s button after every
             code.
           </li>
-          <li>If the first code lights red, switch to the second set.</li>
-          <li>
-            When a set opens the crate, press “This set worked”. The page then learns your timing and gets
-            more accurate.
-          </li>
+          <li>If two sets show and a code lights red, start over with the second set.</li>
         </ol>
       </div>
       <div>
-        <h2>How often the first set is right</h2>
-        <!-- Calculated accuracy, not measured. -->
+        <h2>How often only one set fits</h2>
+        <!-- Counted over 43 million seeds. -->
         <div class="bar">
-          <span>±0.5 s</span>
-          <div class="track"><i style="width: 95%">95%</i></div>
+          <span>2 digits</span>
+          <div class="track"><i style="width: 48%">48%</i></div>
         </div>
         <div class="bar">
-          <span>±1 s</span>
-          <div class="track"><i style="width: 91%">91%</i></div>
+          <span>3 digits</span>
+          <div class="track"><i style="width: 79%">79%</i></div>
         </div>
         <div class="bar">
-          <span>±2 s</span>
-          <div class="track"><i style="width: 82%">82%</i></div>
-        </div>
-        <div class="bar">
-          <span>±5 s</span>
-          <div class="track"><i style="width: 63%">63%</i></div>
+          <span>4 digits</span>
+          <div class="track"><i style="width: 97%">97%</i></div>
         </div>
         <p>
-          Calculated by how close your uptime is, once your timing is learned. Within 1 second, one of the two
-          sets is right about 99% of the time.
+          By how much of code 2 you have, with the panel numbers and code 1. With both codes in full, the
+          other 3% almost always leave two sets, and the page shows both.
         </p>
       </div>
       <div>
         <h2>Where the codes come from</h2>
         <p>
-          The game seeds its random numbers from Windows’ high-precision timer when the map loads. The panel
-          numbers and the four codes always come at the same place after that, so the uptime narrows down the
-          seed and your numbers pick it out.
+          When the map loads, the game picks one of about 4.3 billion starting points for its random numbers.
+          The panel numbers and the four codes come one after another from it, so a few of them are enough to
+          work out the rest. The page checks every starting point that could give your numbers.
         </p>
       </div>
       <div>
         <h2>Good to know</h2>
         <p>
-          The formula matched six logged solo loads on one PC. Co-op is untested. Your numbers and saved
-          timing stay in this browser. The page can’t see your game or your PC’s clock. Check your
-          leaderboard’s rules before using it in a run.
+          The formula matched six logged solo loads on one PC. Co-op is untested. Your numbers stay in this
+          browser, and the page can’t see your game. Check your leaderboard’s rules before using it in a run.
         </p>
       </div>
     </section>

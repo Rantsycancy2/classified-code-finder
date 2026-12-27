@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Die Rise restart timer</title>
+    <meta
+      name="description"
+      content="A restart timer for random number manipulation on Die Rise, the Black Ops 2 Zombies map. The player types their PC uptime to sync, picks the tower order and part spots they want, and the page counts down with beeps to the best moment to restart. It learns the player's timing from what they saw at spawn. Teal page with a large countdown, ivory mahjong tiles and small floor maps. Similar to an EonTimer for zombies."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css?v=54953100" />
+  </head>
+  <body>
+    <main>
+      <section class="clock" aria-label="Timer">
+        <h1>Die Rise restart timer</h1>
+        <div id="count" class="count" role="timer">--:--.-</div>
+        <div class="lamps" id="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="go"></i></div>
+        <p id="say" class="say" role="status"></p>
+        <div id="anytime" hidden>
+          <button id="quick" type="button" class="main">Try within 10 seconds</button>
+          <p>Press it at any moment. It counts down to the best moment it can still reach.</p>
+          <p id="missed" role="status"></p>
+        </div>
+        <div id="plans" class="plans"></div>
+        <div id="strip" hidden>
+          <div id="marks" class="marks" aria-hidden="true"></div>
+          <p>Each mark is 1 ms, from 30 early to 30 late. Tall marks give your RNG.</p>
+        </div>
+        <button id="stop" type="button" hidden>Stop</button>
+        <p id="known" class="known"></p>
+      </section>
+
+      <section class="setup">
+        <h2>Sync to your PC</h2>
+        <p>
+          Open Task Manager, then Performance, then CPU. Type an “Up time” a few seconds ahead, and press Sync the
+          moment Task Manager shows it.
+        </p>
+        <div class="sync">
+          <label for="uptime">Up time<input id="uptime" autocomplete="off" spellcheck="false" placeholder="4:15:07:20" /></label>
+          <button id="sync" type="button" class="main">Sync</button>
+        </div>
+        <p id="synced" class="note" role="status"></p>
+
+        <h2>Choose your RNG</h2>
+        <label for="power" class="line"
+          >Movable parts on the power floor
+          <select id="power">
+            <option value="0">None</option>
+            <option value="1" selected>1 or fewer</option>
+            <option value="2">2 or fewer</option>
+            <option value="3">Any number</option>
+          </select></label
+        >
+        <h3>Tower punch order</h3>
+        <div id="tower" class="tiles"></div>
+        <h3>Your spawn</h3>
+        <div class="line"><span id="spawnlist"></span><button id="anyspawn" type="button" hidden>Clear</button></div>
+        <details>
+          <summary>Choose spawns on the map</summary>
+          <p>Pick every spawn you’re happy with.</p>
+          <svg id="wanted" viewBox="1270 -1650 590 580" role="group" aria-label="Spawns you want"></svg>
+        </details>
+        <details id="more">
+          <summary>Exact part spots</summary>
+          <div id="parts"></div>
+        </details>
+        <p id="odds" class="note"></p>
+      </section>
+    </main>
+
+    <section class="after" id="after">
+      <div>
+        <h2>What did you get?</h2>
+        <p id="afterhelp">
+          After each restart, enter where the bellows is. The rest is optional, but the bellows alone says very little.
+          An exact seed from a practice script teaches the page fastest. Without one, add everything you can.
+        </p>
+        <div id="need"></div>
+        <h3>Your character</h3>
+        <div id="who" class="chips"></div>
+        <h3>Parts in the spawn room</h3>
+        <div id="see"></div>
+        <details>
+          <summary>Sliquifier parts you found</summary>
+          <div id="found"></div>
+        </details>
+        <label for="seed" class="line">Exact seed, if a practice script shows it<input id="seed" inputmode="numeric" autocomplete="off" /></label>
+        <div id="result" class="result" role="status"></div>
+        <div class="acts">
+          <button id="save" type="button" class="main" disabled>Save this restart</button>
+          <button id="skip" type="button">Discard it</button>
+        </div>
+      </div>
+      <div>
+        <h2>Your spawn</h2>
+        <p>Optional. If you’re not sure, mark every spawn it could have been. Fewer marks tell the page more.</p>
+        <svg id="room" viewBox="1270 -1650 590 580" role="group" aria-label="Spawn room from above"></svg>
+      </div>
+    </section>
+
+    <section class="maps">
+      <div>
+        <h2>Trample Steam spots</h2>
+        <svg id="top" viewBox="1080 -2260 1200 1260" role="img" aria-label="Top floor with both spots of each Trample Steam part"></svg>
+      </div>
+      <div>
+        <h2>Sliquifier spots</h2>
+        <svg id="low" viewBox="1330 -1010 2010 1900" role="img" aria-label="Power floor with one spot of each Sliquifier part"></svg>
+        <p>The other spots are one floor below: the CO2 beside the workbench, the cooker by the couch at the barricade, and the handle by the kitchen sink.</p>
+      </div>
+    </section>
+
+    <section class="facts">
+      <div>
+        <h2>What a timed restart buys you</h2>
+        <p>Chance per restart. The bright bar is timed, once the page knows your timing. The dark bar is a random restart.</p>
+        <div id="bars"></div>
+      </div>
+      <div>
+        <h2>How it works</h2>
+        <p>
+          Die Rise takes its random seed from your PC’s uptime in milliseconds each time you restart. One millisecond
+          gives a completely different setup, so no hand can hit an exact one every time. The page looks for moments
+          where the neighbouring milliseconds are good too.
+        </p>
+        <p>
+          Good milliseconds in a row are short because of how the game’s formula works: at most 8 for the power floor
+          rule and about 2 to 5 for one exact tower order. The page offers stretches of 4 or 5, or the closest it can
+          find. Each chance also counts the other good milliseconds near your press.
+        </p>
+        <p>
+          The first few restarts are for learning. With exact seeds, one to three saved restarts are usually enough.
+          With your spawn, character and spawn room parts it takes about five, and without the spawn far more. Sync again after your PC sleeps or restarts.
+        </p>
+        <p>
+          The setup formula matched 19 logged loads on Plutonium. The timer itself has been tested in simulation, not in
+          a real run. It can’t see your game or your PC’s clock, and everything stays in this browser. Check your
+          leaderboard’s rules on RNG manipulation before a run.
+        </p>
+        <button id="reset" type="button">Forget my timing</button>
+      </div>
+    </section>
+    <script src="core.js?v=ec0e569f"></script>
+    <script src="maps.js?v=78166914"></script>
+    <script src="app.js?v=dad52782"></script>
+  </body>
+</html>

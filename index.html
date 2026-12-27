@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Classified code finder</title>
+<meta name="description" content="A calculator for the four code panel codes on the Black Ops 4 Zombies map Classified. The player types their PC uptime at the reset, the four numbers on the War Room panel and one code they found, and it lists the two likeliest full sets with the hits needed for each number. Red and white page with black number drums. Also called a Winter's Howl code calculator or RNG helper.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1413);--ink:light-dark(#1b1413,#f6edeb);--soft:light-dark(#5d4f4c,#c3b1ad);--rule:light-dark(#d9cfcc,#4a3532);
+--red:light-dark(#a3171c,#7f1418);--on:#fff;--drum:#171211;--accent:light-dark(#a3171c,#ff9a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.drums,input{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;font-weight:700;margin:0 0 6px}
+h2{font-size:27px;line-height:1.1;font-weight:700;margin:0 0 4px}
+h3{font-size:21px;line-height:1.15;font-weight:600;margin:0}
+p{margin:0;max-width:66ch}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.ask,.out,.more{padding:clamp(22px,3.4vw,48px) max(16px,3.4vw)}
+.ask{background:var(--red);color:var(--on)}
+.field{margin-top:22px}
+label,.field legend{display:block;font-weight:600;font-size:17px;padding:0}
+fieldset{border:0;margin:0;padding:0}
+.hint{font-size:14.5px;line-height:1.4}
+input{width:100%;height:54px;margin-top:8px;padding:0 12px;border:2px solid var(--drum);border-radius:4px;background:#fff;color:#171211;font-size:30px;font-weight:600;letter-spacing:.06em}
+input::placeholder{color:#8d7f7c;font-weight:500}
+.codes{display:grid;align-items:end;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.codes label{font-size:14.5px;line-height:1.25;font-weight:500;margin-top:8px}
+.codes input{font-size:24px;padding:0 6px;text-align:center;letter-spacing:.03em}
+button{min-height:44px;padding:0 16px;border:2px solid currentColor;border-radius:4px;background:none;color:inherit;font:600 16px Barlow,system-ui,sans-serif;cursor:pointer}
+button:hover{text-decoration:underline}
+button:disabled{opacity:.55;cursor:default;text-decoration:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.ask :focus-visible{outline-color:#fff}
+.ask button{margin-top:22px}
+#status{font-size:18px;font-weight:600;min-height:54px;margin-top:6px}
+.set{border-top:2px solid var(--rule);padding:16px 0 18px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.drums{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--drum);border-radius:4px;padding:4px;margin:4px 0}
+.drums b{background:linear-gradient(#2b2321,#4a3f3c 50%,#2b2321);color:#fff;text-align:center;font-weight:600;font-size:clamp(26px,3.6vw,46px);line-height:1.35}
+.second .drums b{font-size:clamp(22px,2.6vw,32px)}
+.name,.hits{font-size:14.5px;line-height:1.35}
+.hits{color:var(--soft)}.hits strong{color:var(--ink);font-size:17px;letter-spacing:.08em}
+.foot{border-top:2px solid var(--rule);padding-top:14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.foot p{flex:1 1 260px}
+.more{border-top:2px solid var(--rule);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(24px,4vw,64px)}
+.more p,.more li{color:var(--soft)}.more p{margin-top:8px}
+ol{margin:10px 0 0;padding-left:1.2em}li+li{margin-top:6px}
+.bar{display:grid;grid-template-columns:4.2em 1fr;gap:10px;align-items:center;margin-top:8px}
+.track{background:var(--rule);height:30px;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--red);color:#fff;font-style:normal;font-weight:600;padding-left:10px;line-height:30px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.codes,.row{grid-template-columns:repeat(2,minmax(0,1fr))}.drums b{font-size:36px}.second .drums b{font-size:28px}.more{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<section class="ask">
+<h1>Classified code finder</h1>
+<p>Find one code and get the other three, for Black Ops 4 Zombies.</p>
+<div class="field"><label for="uptime">PC uptime at the reset</label>
+<p class="hint">Task Manager, Performance, CPU, Up time. Read it at the same moment every game.</p>
+<input id="uptime" autocomplete="off" spellcheck="false" placeholder="5:07:49:47" aria-describedby="status"></div>
+<div class="field"><label for="dials">Numbers on the code panel</label>
+<p class="hint">War Room, lower level. Read them left to right before anyone hits the panel.</p>
+<input id="dials" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"></div>
+<fieldset class="field"><legend>Main Offices code</legend>
+<p class="hint">Any other full code works too, and extra digits help. Use ? for a digit you can’t read.</p>
+<div class="codes">
+<label for="code2">2 Der Riese<br>Main Offices<input id="code2" maxlength="4" autocomplete="off"></label>
+<label for="code1">1 Shi No Numa<br>by spawn<input id="code1" maxlength="4" autocomplete="off"></label>
+<label for="code3">3 Shangri-La<br>Weapon Testing<input id="code3" maxlength="4" autocomplete="off"></label>
+<label for="code4">4 Kino<br>Panic Room<input id="code4" maxlength="4" autocomplete="off"></label>
+</div></fieldset>
+<button id="new" type="button">New game</button>
+</section>
+<section class="out">
+<h2>Enter these on the panel</h2>
+<p id="status" role="status"></p>
+<div id="sets"></div>
+<div class="foot"><p id="timing"></p><button id="forget" type="button" hidden>Forget timing</button></div>
+</section>
+</main>
+<section class="more">
+<div><h2>How to use it</h2>
+<ol>
+<li>Restart the map and note the uptime, to the second.</li>
+<li>Read the panel and the Main Offices code, then type them in.</li>
+<li>Turn the power on. Hit each number the times shown, then press the panel’s button after every code.</li>
+<li>If the first code lights red, switch to the second set.</li>
+<li>When a set opens the crate, press “This set worked”. The page then learns your timing and gets more accurate.</li>
+</ol></div>
+<div><h2>How often the first set is right</h2>
+<div id="bars"></div>
+<p>Calculated by how close your uptime is, once your timing is learned. Within 1 second, one of the two sets is right about 99% of the time.</p></div>
+<div><h2>Where the codes come from</h2>
+<p>The game seeds its random numbers from Windows’ high-precision timer when the map loads. The panel numbers and the four codes always come at the same place after that, so the uptime narrows down the seed and your numbers pick it out.</p></div>
+<div><h2>Good to know</h2>
+<p>The formula matched six logged solo loads on one PC. Co-op is untested. Your numbers and saved timing stay in this browser. The page can’t see your game or your PC’s clock. Check your leaderboard’s rules before using it in a run.</p></div>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id),KEY='classified-timing-v1',CYCLE=2**32,TICKS=1e4; // 10 million timer ticks a second
+const NAMES=['1 Shi No Numa','2 Der Riese','3 Shangri-La','4 Kino der Toten'];
+const next=s=>(Math.imul(s,214013)+2531011)>>>0,INV=3115528533,back=s=>Math.imul(s-2531011,INV)>>>0;
+const range=(s,n)=>((s>>>17)*n)>>>15,pad=n=>String(n).padStart(4,'0');
+
+// state: just before the first panel number, 86 rolls after the seed
+const seedOf=state=>{for(let i=0;i<86;i++)state=back(state);return state};
+
+// Runs in workers: every state whose panel numbers and codes fit what was typed.
+function search({dials:d,codes,lo,hi}){
+  const next=s=>(Math.imul(s,214013)+2531011)>>>0,back=s=>Math.imul(s-2531011,3115528533)>>>0,range=(s,n)=>((s>>>17)*n)>>>15;
+  const fits=(n,t)=>{const c=String(n).padStart(4,'0');for(let i=0;i<4;i++)if(t[i]!=='?'&&t[i]!==c[i])return false;return true};
+  const hits=[],[,d1,d2,d3]=d;
+  for(let top=lo;top<hi;top++)for(let low=0,s1=top*131072;low<131072;low++,s1++){
+    let s=(Math.imul(s1,214013)+2531011)|0;if(((s>>>17)*10)>>>15!==d1)continue;
+    s=next(s);if(range(s,10)!==d2)continue;
+    s=next(s);if(range(s,10)!==d3)continue;
+    const got=[];
+    while(got.length<4){s=next(s);const c=range(s,10000);if(!got.includes(c)){if(!fits(c,codes[got.length]))break;got.push(c)}}
+    if(got.length===4)hits.push({state:back(s1),codes:got});
+  }
+  return hits;
+}
+const url=URL.createObjectURL(new Blob([search.toString()+';onmessage=e=>postMessage({run:e.data.run,hits:search(e.data)})'],{type:'text/javascript'}));
+const size=Math.max(1,Math.min(6,(navigator.hardwareConcurrency||2)-1));
+let pool=[],run=0;
+function find(dials,codes){
+  pool.forEach(w=>w.terminate());                       // drop a search that newer input replaced
+  pool=Array.from({length:size},()=>new Worker(url));
+  const lo=Math.ceil(dials[0]*3276.8),hi=Math.ceil((dials[0]+1)*3276.8),step=(hi-lo)/size;
+  return Promise.all(pool.map((w,i)=>new Promise((ok,no)=>{w.onmessage=e=>{w.terminate();ok(e.data.hits)};w.onerror=no;
+    w.postMessage({dials,codes,lo:Math.round(lo+i*step),hi:Math.round(lo+(i+1)*step)})}))).then(r=>r.flat());
+}
+
+let games=[];
+try{const g=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(g))games=g.filter(x=>Number.isFinite(x.seed)&&Number.isFinite(x.gap))}catch{}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(games))}catch{}};
+
+// Signed distance in ms from the typed uptime to a seed. The timer wraps every 7 minutes.
+const gapOf=(seed,up)=>{const g=((seed-(up+.5)*1e7)%CYCLE+CYCLE)%CYCLE;return(g>=CYCLE/2?g-CYCLE:g)/TICKS};
+function learn(){
+  const g=games.slice(-8).map(x=>x.gap).sort((a,b)=>a-b);
+  if(!g.length)return{known:false,delay:0,spread:2500,used:0,of:0};
+  const mid=g[g.length>>1],near=g.filter(x=>Math.abs(x-mid)<=3000),delay=near.reduce((a,b)=>a+b,0)/near.length;
+  const sd=Math.sqrt(near.reduce((a,x)=>a+(x-delay)**2,0)/near.length);
+  return{known:near.length*2>g.length,delay,spread:near.length>=4?Math.max(400,1.3*sd):Math.max(700,2*sd),used:near.length,of:g.length};
+}
+function rank(hits,up,t){
+  const r=hits.map(h=>{const seed=seedOf(h.state),gap=gapOf(seed,up),off=gap-t.delay;return{...h,seed,gap,off,share:Math.exp(-.5*(off/t.spread)**2)+.0002}});
+  const sum=r.reduce((a,x)=>a+x.share,0);r.forEach(x=>x.share/=sum);
+  return r.sort((a,b)=>b.share-a.share||Math.abs(a.off)-Math.abs(b.off));
+}
+
+// "5:07:49:47", "7:49:47" or just the digits, "5074947"
+function parseUptime(text){
+  text=text.trim();
+  let p=/^\d{5,}$/.test(text)?[text.slice(0,-6)||'0',text.slice(-6,-4),text.slice(-4,-2),text.slice(-2)]:text.split(/[^\d]+/).filter(Boolean);
+  if(p.length===3)p=['0',...p];
+  if(p.length!==4)return null;
+  const[d,h,m,s]=p.map(Number);
+  return d>999||h>23||m>59||s>59?null:((d*24+h)*60+m)*60+s;
+}
+function read(){
+  const up=parseUptime($('uptime').value),dials=$('dials').value.trim(),codes=[1,2,3,4].map(i=>$('code'+i).value.trim());
+  if(up===null)return{problem:$('uptime').value.trim()?'Type the uptime as days:hours:minutes:seconds, like 5:07:49:47.':'Start with the PC uptime at the reset.'};
+  if(!/^\d{4}$/.test(dials))return{problem:'Now type the four numbers on the code panel.'};
+  if(codes.some(c=>c&&!/^[\d?]{4}$/.test(c)))return{problem:'Each code needs four characters. Use ? for a digit you don’t know.'};
+  const full=codes.map(c=>c||'????'),known=full.join('').replace(/\?/g,'').length;
+  if(known<4)return{problem:'Now add the four digits of the Main Offices code.'};
+  return{up,dials:[...dials].map(Number),codes:full,known};
+}
+
+let shown=[],example=false;
+const pct=x=>x>.99?'over 99%':x<.01?'under 1%':Math.round(x*100)+'%';
+function draw(m,q){
+  const blank=!m.length;let at=q?.dials;
+  $('sets').innerHTML=(blank?[null]:m.slice(0,2)).map((x,k)=>{
+    let from=at;
+    const cells=NAMES.map((n,i)=>{
+      const c=x?pad(x.codes[i]):'––––',hits=x&&[...c].map((v,j)=>(v-from[j]+10)%10).join(' ');
+      if(x){from=[...c].map(Number);if(!i)at=from}      // set 2 starts from set 1's first code, still on the panel
+      return`<div><div class="name">${n}</div><div class="drums" role="img" aria-label="${x?c:'no code yet'}">${[...c].map(v=>`<b>${v}</b>`).join('')}</div><div class="hits">${x?`Hits <strong>${hits}</strong>`:'&nbsp;'}</div></div>`}).join('');
+    const saved=x&&games.some(g=>g.seed===x.seed);
+    const title=!x?'Your codes will show here':q.proven?'The only set that fits':k?`If the first code lights red (${pct(x.share)})`:`Try this first (${pct(x.share)})`;
+    return`<div class="set ${k?'second':''}"><div class="head"><h3>${title}</h3>${x&&!example?`<button type="button" id="worked${k}" data-set="${k}" ${saved?'disabled':''}>${saved?'Timing saved':'This set worked'}</button>`:''}</div><div class="row">${cells}</div></div>`}).join('');
+}
+function drawTiming(){
+  const t=learn();
+  $('timing').textContent=t.known?`Timing learned from ${t.used===t.of?'':t.used+' of '}${t.of} saved game${t.of>1?'s':''}: the seed falls ${(Math.abs(t.delay)/1000).toFixed(1)} s ${t.delay<0?'before':'after'} the uptime you type.`
+    :t.of?'Your saved games disagree about the timing. Save another one.':'Timing not learned yet. Until it is, the percentages are rough.';
+  $('forget').hidden=!games.length;
+}
+async function solve(){
+  const me=++run,q=read();shown=[];drawTiming();
+  if(q.problem){pool.forEach(w=>w.terminate());pool=[];draw([]);$('status').textContent=q.problem;return}
+  $('status').textContent='Searching…';
+  let hits;
+  try{hits=await find(q.dials,q.codes)}catch{if(me===run){draw([]);$('status').textContent='The search could not run in this browser. Try a current Chrome, Edge or Firefox.'}return}
+  if(me!==run)return;
+  const t=learn(),m=rank(hits,q.up,t);
+  if(!m.length){draw([]);$('status').textContent='No set fits. Check the panel numbers and the code.';return}
+  q.proven=m.length===1&&q.known>=7;                    // a lone match proves nothing until enough digits are typed
+  const off=(Math.abs(m[0].off)/1000).toFixed(1),far=Math.abs(m[0].off)>4*t.spread,more=' One digit of another code would settle most doubts.';
+  shown=m.slice(0,2).map(x=>({...x}));
+  draw(m,q);
+  $('status').textContent=example?'This is an example. Press New game to type your own numbers.'
+    :q.proven?'One match, from the numbers alone.'
+    :far?`Nothing fits near that uptime. The closest is ${off} s away, so check it.`+more
+    :t.known&&m[0].share>.9?`Good match, ${off} s from your usual timing.`
+    :`Likeliest set below, ${off} s from ${t.known?'your usual timing':'the uptime you typed'}.`+(m[0].share>.9?'':more);
+}
+const FIELDS=['uptime','dials','code1','code2','code3','code4'];
+let wait;
+FIELDS.forEach(id=>$(id).addEventListener('input',()=>{example=false;clearTimeout(wait);wait=setTimeout(solve,120)}));
+$('new').addEventListener('click',()=>{example=false;FIELDS.forEach(id=>$(id).value='');try{localStorage.setItem(KEY+'-seen','1')}catch{}solve();$('uptime').focus()});
+$('sets').addEventListener('click',e=>{
+  const b=e.target.closest('[data-set]'),x=b&&shown[b.dataset.set];
+  if(!x||games.some(g=>g.seed===x.seed))return;
+  games.push({seed:x.seed,gap:x.gap});store();
+  document.querySelectorAll('[data-set]').forEach(o=>o.disabled=true);b.textContent='Timing saved';drawTiming();
+});
+$('forget').addEventListener('click',()=>{games=[];store();solve()});
+$('bars').innerHTML=[['±0.5 s',95],['±1 s',91],['±2 s',82],['±5 s',63]].map(([n,v])=>`<div class="bar"><span>${n}</span><div class="track"><i style="width:${v}%">${v}%</i></div></div>`).join('');
+let seen=games.length>0;try{seen=seen||!!localStorage.getItem(KEY+'-seen')}catch{}
+if(!seen){example=true;$('uptime').value='1:02:30:15';$('dials').value='0288';$('code2').value='1794'}
+solve();
+}
+</script>
+</body>
+</html>

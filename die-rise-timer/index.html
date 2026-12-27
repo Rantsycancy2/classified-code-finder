@@ -12,7 +12,7 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap"
     />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=54953100" />
   </head>
   <body>
     <main>
@@ -78,19 +78,16 @@
       <div>
         <h2>What did you get?</h2>
         <p id="afterhelp">
-          After each restart, click your spawn and what you can see from it. The page works out the exact seed and
-          learns your timing.
+          After each restart, enter where the bellows is. The rest is optional, but the bellows alone says very little.
+          An exact seed from a practice script teaches the page fastest. Without one, add everything you can.
         </p>
-        <h3>Your spawn</h3>
-        <svg id="room" viewBox="1270 -1650 590 580" role="group" aria-label="Spawn room from above"></svg>
-      </div>
-      <div>
+        <div id="need"></div>
         <h3>Your character</h3>
         <div id="who" class="chips"></div>
         <h3>Parts in the spawn room</h3>
         <div id="see"></div>
         <details>
-          <summary>Parts you found elsewhere</summary>
+          <summary>Sliquifier parts you found</summary>
           <div id="found"></div>
         </details>
         <label for="seed" class="line">Exact seed, if a practice script shows it<input id="seed" inputmode="numeric" autocomplete="off" /></label>
@@ -99,6 +96,11 @@
           <button id="save" type="button" class="main" disabled>Save this restart</button>
           <button id="skip" type="button">Discard it</button>
         </div>
+      </div>
+      <div>
+        <h2>Your spawn</h2>
+        <p>Optional. It tells the page more than any other single answer.</p>
+        <svg id="room" viewBox="1270 -1650 590 580" role="group" aria-label="Spawn room from above"></svg>
       </div>
     </section>
 
@@ -133,8 +135,8 @@
           find. Each chance also counts the other good milliseconds near your press.
         </p>
         <p>
-          The first few restarts are for learning. After about five saved timed restarts it usually knows when your
-          press lands. Sync again after your PC sleeps or restarts.
+          The first few restarts are for learning. With exact seeds, one to three saved restarts are usually enough.
+          With your spawn, character and spawn room parts it takes about five, and without the spawn far more. Sync again after your PC sleeps or restarts.
         </p>
         <p>
           The setup formula matched 19 logged loads on Plutonium. The timer itself has been tested in simulation, not in
@@ -144,8 +146,8 @@
         <button id="reset" type="button">Forget my timing</button>
       </div>
     </section>
-    <script src="core.js"></script>
-    <script src="maps.js"></script>
-    <script src="app.js"></script>
+    <script src="core.js?v=c388ccf9"></script>
+    <script src="maps.js?v=78166914"></script>
+    <script src="app.js?v=561fc24a"></script>
   </body>
 </html>

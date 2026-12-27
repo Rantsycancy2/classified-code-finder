@@ -14,6 +14,7 @@
     ["Cooker", "Power floor", "Floor below"],
     ["Handle", "Floor below", "Power floor"],
   ];
+  const BELLOWS = 1; // the one answer the form needs
   const SPAWN_ROOM = [[0, 0], [2, 0], [3, 1]]; // part, and the spot that is in the spawn room
   const LIMITS = [60000, 300000, 900000];
   const LEAD = 8000; // earliest countdown
@@ -310,9 +311,10 @@
   $("see").innerHTML = SPAWN_ROOM.map(([p, v]) =>
     `<div class="part"><b>${PARTS[p][0]}</b><div class="seg"><button type="button" data-p="${p}" data-v="null">Not checked</button><button type="button" data-p="${p}" data-v="${v}">There</button><button type="button" data-p="${p}" data-v="${1 - v}">Not there</button></div></div>`,
   ).join("");
-  $("found").innerHTML = PARTS.map((p, i) => SPAWN_ROOM.some((x) => x[0] === i) ? "" :
-    `<div class="part"><b>${p[0]}</b><div class="seg">${[null, 0, 1].map((v) => `<button type="button" data-p="${i}" data-v="${v}">${v === null ? "Not checked" : p[v + 1]}</button>`).join("")}</div></div>`,
-  ).join("");
+  const spots = (i, choices) =>
+    `<div class="part"><b>${PARTS[i][0]}</b><div class="seg">${choices.map((v) => `<button type="button" data-p="${i}" data-v="${v}">${v === null ? "Not checked" : PARTS[i][v + 1]}</button>`).join("")}</div></div>`;
+  $("need").innerHTML = spots(BELLOWS, [0, 1]);
+  $("found").innerHTML = [4, 5, 6].map((i) => spots(i, [null, 0, 1])).join("");
   DieRiseMaps.room($("room"), R.SPAWNS);
   DieRiseMaps.top($("top"));
   DieRiseMaps.low($("low"));
@@ -320,7 +322,7 @@
   function drawForm() {
     const s = state.seen;
     for (const b of $("who").children) press(b, s.character === +b.dataset.c);
-    for (const b of document.querySelectorAll("#see button, #found button")) press(b, String(s.parts[b.dataset.p]) === b.dataset.v);
+    for (const b of document.querySelectorAll("#need button, #see button, #found button")) press(b, String(s.parts[b.dataset.p]) === b.dataset.v);
     for (const g of $("room").querySelectorAll(".spot")) press(g, s.spawn === +g.dataset.s);
     if (document.activeElement !== $("seed")) $("seed").value = s.seed ?? "";
   }
@@ -329,7 +331,7 @@
     const b = e.target.closest("button");
     if (b) { state.seen.character = state.seen.character === +b.dataset.c ? null : +b.dataset.c; seenChanged(); }
   };
-  $("see").onclick = $("found").onclick = (e) => {
+  $("need").onclick = $("see").onclick = $("found").onclick = (e) => {
     const b = e.target.closest("button");
     if (b) { state.seen.parts[b.dataset.p] = b.dataset.v === "null" ? null : +b.dataset.v; seenChanged(); }
   };
@@ -357,11 +359,11 @@
   }
   function drawResult() {
     const s = state.seen, box = $("result");
-    const some = s.seed !== null || s.spawn !== null;
+    const some = s.seed !== null || s.parts[BELLOWS] !== null;
     $("save").disabled = !(state.last && model && some);
     $("skip").disabled = !state.last;
     if (!state.last || !model) return void (box.innerHTML = "<p>Your tower order and part spots will show here after a restart.</p>");
-    if (!some) return void (box.innerHTML = "<p>Click your spawn on the map to start.</p>");
+    if (!some) return void (box.innerHTML = "<p>Choose where the bellows is to start.</p>");
     const f = forecast(state.last);
     const list = s.seed !== null ? [{ seed: s.seed, chance: 1 }] : R.explain(f, state.last, s);
     if (!list.length) return void (box.innerHTML = "<p>No seed near that moment fits. Check your choices, or discard this restart.</p>");
@@ -373,7 +375,7 @@
       return `<li>${p[0]}: ${p[v + 1].toLowerCase()} (${pct(c)})</li>`;
     }).join("");
     box.innerHTML = `<div class="verdict">${verdict}</div><p>Tower order, ${pct(sure)} sure:</p><div class="tiles">${[...order].map((k) => tile(+k, `<b>${WIND[k][1]}</b>`)).join("")}</div><ul>${rows}</ul>` +
-      (sure < 0.9 ? "<p>Add any other part you find, or the exact seed, to be surer.</p>" : "");
+      (sure < 0.9 ? "<p>Add your spawn, your character, another part or the exact seed to be surer.</p>" : "");
   }
   $("save").onclick = () => {
     state.tries.push({ at: state.last, seen: state.seen });

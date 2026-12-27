@@ -67,7 +67,7 @@
   }
   const onPower = (parts) => POWER.reduce((n, spot, i) => n + (spot !== null && parts[i] === spot ? 1 : 0), 0);
 
-  // goal: { tower: [0-3 or null ×4], parts: [0, 1 or null ×7], maxPower: 0-3 }
+  // goal: { tower: [0-3 or null ×4], parts: [0, 1 or null ×7], maxPower: 0-3, spawns: [allowed spawns, empty for any] }
   function meets(seed, goal) {
     if (goal.maxPower < 3 || goal.parts.some((x) => x !== null)) {
       const parts = partsOf(seed);
@@ -78,7 +78,7 @@
       const order = towerOf(seed);
       for (let i = 0; i < 4; i++) if (goal.tower[i] !== null && goal.tower[i] !== order[i]) return false;
     }
-    return true;
+    return !goal.spawns.length || goal.spawns.includes(spawnOf(seed));
   }
 
   // seen: { spawn, character, parts: [7], seed } with null for anything not entered
@@ -109,14 +109,7 @@
     return w;
   }
 
-  // A restart at any moment: the player tells the page afterwards, so `at` is only a rough time. The restart
-  // may lie from EARLY ms before it to LATE ms after it.
-  const EARLY = 3000, LATE = 400;
-  // How likely each gap is, for reading a restart back: a quarter of them right at the tap, the rest anywhere.
-  const GAP = new Float64Array(EARLY + LATE + 1);
-  for (let i = 0; i < GAP.length; i++) GAP[i] = 0.75 / GAP.length + 0.25 * Math.exp(-(((i - EARLY) / 150) ** 2) / 2) / 376;
-
-  // sync: { offset, reach }; tries: [{ at, seen, loose }], both on the page's clock.
+  // sync: { offset, reach }; tries: [{ at, seen }], both on the page's clock.
   // Returns the chance of each offset for each spread.
   function learn(sync, tries, now) {
     const lo = Math.round(sync.offset - sync.reach), n = 2 * sync.reach + 1;
@@ -124,22 +117,11 @@
     const newest = tries.length ? tries[tries.length - 1].at : now;
     let matches = Infinity;
     for (const t of tries) {
-      const pad = t.loose ? EARLY + LATE : 260, hit = new Uint8Array(n + 2 * pad), at = Math.round(t.at);
+      const pad = 260, hit = new Uint8Array(n + 2 * pad), at = Math.round(t.at);
       let count = 0;
       for (let i = 0; i < hit.length; i++) count += hit[i] = fits((at + lo + i - pad) >>> 0, t.seen) ? 1 : 0;
       matches = count;
       const base = Math.max(count / hit.length, 1 / 4000);
-      if (t.loose) {
-        // Every gap counts the same here, so a habit of tapping late can't pass for exact timing.
-        const p = new Float64Array(n);
-        for (let i = 0; i < hit.length; i++) {
-          if (!hit[i]) continue;
-          const a = Math.max(0, i - pad - LATE), b = Math.min(n - 1, i - pad + EARLY);
-          for (let x = a; x <= b; x++) p[x] += 1 / GAP.length;
-        }
-        for (const row of log) for (let i = 0; i < n; i++) row[i] += Math.log((1 - MISTAKE) * p[i] + MISTAKE * base);
-        continue;
-      }
       SPREADS.forEach((sd, k) => {
         const wide = Math.min(74, Math.hypot(sd, DRIFT * (newest - t.at)));
         const w = bell(wide), r = (w.length - 1) / 2;
@@ -174,16 +156,6 @@
       }
     });
     return { lo: model.lo - pad, w };
-  }
-
-  // The same forecast for a restart that was only tapped in afterwards.
-  function loosen(f) {
-    const w = new Float64Array(f.w.length + GAP.length - 1);
-    for (let i = 0; i < f.w.length; i++) {
-      if (f.w[i] < 1e-8) continue;
-      for (let j = 0; j < GAP.length; j++) w[i + j] += f.w[i] * GAP[j];
-    }
-    return { lo: f.lo - EARLY, w };
   }
 
   // How well the timing is known: the narrowest stretch that holds 80% of the chance, in ms.
@@ -260,7 +232,7 @@
     return out.sort((a, b) => b.chance - a.chance);
   }
 
-  const api = { WINDS, SPAWNS, POWER, towerOf, partsOf, characterOf, spawnOf, onPower, meets, fits, learn, forecast, loosen, middle, width, typicalSpread, plan, explain };
+  const api = { WINDS, SPAWNS, POWER, towerOf, partsOf, characterOf, spawnOf, onPower, meets, fits, learn, forecast, middle, width, typicalSpread, plan, explain };
   if (typeof module !== "undefined") module.exports = api;
   else root.DieRise = api;
 })(this);

@@ -17,21 +17,24 @@
   const SPAWN_ROOM = [[0, 0], [2, 0], [3, 1]]; // part, and the spot that is in the spawn room
   const LIMITS = [60000, 300000, 900000];
   const LEAD = 8000; // earliest countdown
+  const QUICK = [3000, 10000]; // the button for right now aims between these, in ms
   const KNOWN = 160; // ms: below this the timing counts as learned
   const KEY = "die-rise-timer-1";
 
   const blank = () => ({ spawn: null, character: null, parts: Array(7).fill(null), seed: null });
   const state = {
-    goal: { tower: [null, null, null, null], parts: Array(7).fill(null), maxPower: 1 },
+    goal: { tower: [null, null, null, null], parts: Array(7).fill(null), maxPower: 1, spawns: [] },
     sync: null, // { offset, reach }
-    tries: [], // [{ at, seen, loose }]
+    tries: [], // [{ at, seen }]
     last: null, // time of the restart that is waiting for "what did you get"
-    loose: false, // true if that restart was tapped in afterwards, not timed
     seen: blank(),
   };
   try {
     const old = JSON.parse(localStorage.getItem(KEY));
-    if (old && old.goal) for (const k in state) if (k in old) state[k] = old[k];
+    if (old && old.goal) for (const k in state) if (k in old) state[k] = k === "goal" ? { ...state.goal, ...old.goal } : old[k];
+    // An earlier version also saved restarts that weren't timed.
+    state.tries = state.tries.filter((t) => !t.loose);
+    if (old && old.loose) state.last = null;
   } catch {}
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
@@ -83,7 +86,8 @@
     const box = $("plans");
     box.textContent = "";
     $("stop").hidden = !target;
-    $("anytime").hidden = !model;
+    $("anytime").hidden = !!target || !model || !!plans.learn || plans.base === 1;
+    $("missed").textContent = "";
     drawStrip();
     if (target || !model) return;
     const add = (big, small, fn) => {
@@ -104,7 +108,7 @@
         h.textContent = kind === 1 ? "Single good milliseconds" : kind + " ms in a row";
         box.append(h);
       }
-      const b = add(pct(p.chance), "", () => arm(p.at, p.chance));
+      const b = add(pct(p.chance), "", () => arm(p.at, p.chance, p.length));
       b.dataset.at = p.at;
     }
   }
@@ -151,17 +155,16 @@
     for (const o of booked) try { o.stop(); } catch {}
     booked = [];
   }
-  function arm(at, chance) {
-    if (at < clock() + 4500) return replan();
+  function arm(at, chance, length) {
+    if (at < clock() + 2000) return replan();
     sound();
     silence();
-    target = { at, chance };
+    target = { at, chance, length };
     drawPlans();
     tick();
   }
-  function finish(at = target.at, loose = false) {
-    state.last = at;
-    state.loose = loose;
+  function finish() {
+    state.last = target.at;
     state.seen = blank();
     target = null;
     booked = [];
@@ -188,7 +191,7 @@
     let say = "Sync to your PC’s uptime to start.";
     if (target) {
       say = "Press your restart key on the long beep, at uptime " + uptimeText(middle(target.at)) + ". ";
-      if (target.chance !== null) say += "Chance of your RNG: " + pct(target.chance) + ".";
+      if (target.chance !== null) say += `${target.length} good ms in a row, ${pct(target.chance)} chance of your RNG.`;
     } else if (model && plans.learn) say = "Do a test restart, then fill in what you got below. The page needs a few of these to learn your timing.";
     else if (model && plans.base === 1) say = "Any restart gives you this RNG. Choose something more exact to time it.";
     else if (model && !plans.length && plans.base !== undefined) say = "No good moment in the next 15 minutes. Loosen your choice.";
@@ -220,11 +223,12 @@
     refresh();
   };
   $("uptime").onkeydown = (e) => { if (e.key === "Enter") $("sync").click(); };
-  $("random").onclick = () => {
-    const now = clock();
-    silence();
-    finish(now, true);
-    $("after").scrollIntoView();
+  // Right now: the best stretch that a countdown can still reach within 10 seconds.
+  $("quick").onclick = () => {
+    const now = clock(), p = R.plan(forecast(now), state.goal, now + QUICK[0], [QUICK[1] - QUICK[0]]);
+    if (!p.runs.length) return void ($("missed").textContent = "No good moment in the next 10 seconds. Press again to look further, or loosen your choice.");
+    const best = p.runs.reduce((a, b) => (b.chance > a.chance ? b : a));
+    arm(best.at, best.chance, best.length);
   };
   $("stop").onclick = () => { target = null; silence(); replan(); };
   $("reset").onclick = () => {
@@ -238,10 +242,10 @@
     $("synced").textContent = state.sync ? "Synced." : "";
     let t = "";
     if (model && state.tries.length) {
-      const w = R.width(forecast(clock())), timed = state.tries.some((t) => !t.loose);
+      const w = R.width(forecast(clock()));
       const n = state.tries.length + (state.tries.length === 1 ? " restart saved. " : " restarts saved. ");
       if (state.tries.length > 2 && !model.matches) t = n + "The last one doesn’t match your timing. Check it, or sync again.";
-      else t = n + (w <= KNOWN ? `Your presses land within about ${Math.round(w / 2)} ms.` : timed ? "Still learning your timing." : "Timed restarts are what teach it your timing.");
+      else t = n + (w <= KNOWN ? `Your presses land within about ${Math.round(w / 2)} ms.` : "Still learning your timing.");
     }
     $("known").textContent = t;
   }
@@ -260,6 +264,9 @@
         .map((v) => `<button type="button" id="goal${i}-${v}" data-i="${i}" data-v="${v}" aria-pressed="${state.goal.parts[i] === v}">${v === null ? "Any" : p[v + 1]}</button>`)
         .join("")}</div></div>`,
     ).join("");
+    for (const g of $("wanted").querySelectorAll(".spot")) press(g, state.goal.spawns.includes(+g.dataset.s));
+    $("spawnlist").textContent = state.goal.spawns.length ? "Spawn " + state.goal.spawns.map((i) => i + 1).sort((a, b) => a - b).join(", ") : "Any spawn";
+    $("anyspawn").hidden = !state.goal.spawns.length;
     const few = R.onPower(R.POWER.map((s, i) => (state.goal.parts[i] !== null ? state.goal.parts[i] : s === null ? 0 : 1 - s)));
     $("odds").textContent = few > state.goal.maxPower ? "These part spots break your power floor limit, so nothing can match." : "";
   }
@@ -278,6 +285,18 @@
     goalChanged();
     $("punch" + i).focus();
   };
+  DieRiseMaps.room($("wanted"), R.SPAWNS);
+  const chooseWanted = (e) => {
+    const g = e.target.closest(".spot");
+    if (!g || (e.type !== "click" && e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    const i = +g.dataset.s, list = state.goal.spawns;
+    state.goal.spawns = list.includes(i) ? list.filter((x) => x !== i) : [...list, i];
+    goalChanged();
+  };
+  $("wanted").onclick = chooseWanted;
+  $("wanted").onkeydown = chooseWanted;
+  $("anyspawn").onclick = () => { state.goal.spawns = []; goalChanged(); };
   $("parts").onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -344,7 +363,7 @@
     if (!state.last || !model) return void (box.innerHTML = "<p>Your tower order and part spots will show here after a restart.</p>");
     if (!some) return void (box.innerHTML = "<p>Click your spawn on the map to start.</p>");
     const f = forecast(state.last);
-    const list = s.seed !== null ? [{ seed: s.seed, chance: 1 }] : R.explain(state.loose ? R.loosen(f) : f, state.last, s);
+    const list = s.seed !== null ? [{ seed: s.seed, chance: 1 }] : R.explain(f, state.last, s);
     if (!list.length) return void (box.innerHTML = "<p>No seed near that moment fits. Check your choices, or discard this restart.</p>");
     const keep = list.reduce((n, x) => n + (R.meets(x.seed, state.goal) ? x.chance : 0), 0);
     const [order, sure] = likeliest(list, (x) => R.towerOf(x).join(""));
@@ -354,10 +373,10 @@
       return `<li>${p[0]}: ${p[v + 1].toLowerCase()} (${pct(c)})</li>`;
     }).join("");
     box.innerHTML = `<div class="verdict">${verdict}</div><p>Tower order, ${pct(sure)} sure:</p><div class="tiles">${[...order].map((k) => tile(+k, `<b>${WIND[k][1]}</b>`)).join("")}</div><ul>${rows}</ul>` +
-      (state.loose && sure < 0.9 ? "<p>Add any other part you find, or the exact seed, to be surer.</p>" : "");
+      (sure < 0.9 ? "<p>Add any other part you find, or the exact seed, to be surer.</p>" : "");
   }
   $("save").onclick = () => {
-    state.tries.push({ at: state.last, seen: state.seen, loose: state.loose });
+    state.tries.push({ at: state.last, seen: state.seen });
     state.tries = state.tries.slice(-12);
     state.last = null;
     state.seen = blank();

@@ -21,16 +21,17 @@
         <div id="count" class="count" role="timer">--:--.-</div>
         <div class="lamps" id="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="go"></i></div>
         <p id="say" class="say" role="status"></p>
+        <div id="anytime" hidden>
+          <button id="quick" type="button" class="main">Try within 10 seconds</button>
+          <p>Press it at any moment. It counts down to the best moment it can still reach.</p>
+          <p id="missed" role="status"></p>
+        </div>
         <div id="plans" class="plans"></div>
         <div id="strip" hidden>
           <div id="marks" class="marks" aria-hidden="true"></div>
           <p>Each mark is 1 ms, from 30 early to 30 late. Tall marks give your RNG.</p>
         </div>
         <button id="stop" type="button" hidden>Stop</button>
-        <div id="anytime" hidden>
-          <button id="random" type="button">I just restarted</button>
-          <p>For a restart at any moment. Press it as you restart, or within 3 seconds after.</p>
-        </div>
         <p id="known" class="known"></p>
       </section>
 
@@ -58,6 +59,13 @@
         >
         <h3>Tower punch order</h3>
         <div id="tower" class="tiles"></div>
+        <h3>Your spawn</h3>
+        <div class="line"><span id="spawnlist"></span><button id="anyspawn" type="button" hidden>Clear</button></div>
+        <details>
+          <summary>Choose spawns on the map</summary>
+          <p>Pick every spawn you’re happy with.</p>
+          <svg id="wanted" viewBox="1270 -1650 590 580" role="group" aria-label="Spawns you want"></svg>
+        </details>
         <details id="more">
           <summary>Exact part spots</summary>
           <div id="parts"></div>
@@ -126,7 +134,7 @@
         </p>
         <p>
           The first few restarts are for learning. After about five saved timed restarts it usually knows when your
-          press lands. Restarts at any other moment can be read back too, but they teach it very little. Sync again after your PC sleeps or restarts.
+          press lands. Sync again after your PC sleeps or restarts.
         </p>
         <p>
           The setup formula matched 19 logged loads on Plutonium. The timer itself has been tested in simulation, not in

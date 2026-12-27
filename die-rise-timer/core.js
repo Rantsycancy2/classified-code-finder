@@ -81,7 +81,8 @@
     return !goal.spawns.length || goal.spawns.includes(spawnOf(seed));
   }
 
-  // seen: { spawn, character, parts: [7], seed } with null for anything not entered
+  // seen: { spawn, character, parts: [7], seed } with null for anything not entered. spawn is a list of every
+  // spawn it could have been, empty for not entered. Older saves hold a single number or null.
   const partSeen = (seen) => seen.parts.some((x) => x !== null);
   function fits(seed, seen) {
     if (seen.seed != null) return seed === seen.seed;
@@ -90,7 +91,9 @@
       for (let i = 0; i < PARTS; i++) if (seen.parts[i] !== null && seen.parts[i] !== parts[i]) return false;
     }
     if (seen.character !== null && characterOf(seed) !== seen.character) return false;
-    return seen.spawn === null || spawnOf(seed) === seen.spawn;
+    if (seen.spawn === null || seen.spawn.length === 0) return true;
+    const spawn = spawnOf(seed);
+    return seen.spawn.length ? seen.spawn.includes(spawn) : seen.spawn === spawn;
   }
 
   // ---- Learning the timing -------------------------------------------------------------------------

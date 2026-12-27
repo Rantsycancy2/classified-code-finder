@@ -22,7 +22,7 @@
   const KNOWN = 160; // ms: below this the timing counts as learned
   const KEY = "die-rise-timer-1";
 
-  const blank = () => ({ spawn: null, character: null, parts: Array(7).fill(null), seed: null });
+  const blank = () => ({ spawn: [], character: null, parts: Array(7).fill(null), seed: null });
   const state = {
     goal: { tower: [null, null, null, null], parts: Array(7).fill(null), maxPower: 1, spawns: [] },
     sync: null, // { offset, reach }
@@ -36,6 +36,8 @@
     // An earlier version also saved restarts that weren't timed.
     state.tries = state.tries.filter((t) => !t.loose);
     if (old && old.loose) state.last = null;
+    // It also used to take one spawn only.
+    if (!Array.isArray(state.seen.spawn)) state.seen.spawn = state.seen.spawn === null ? [] : [state.seen.spawn];
   } catch {}
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
@@ -60,6 +62,7 @@
     const [d, h, m, s] = p.length === 3 ? [0, ...p.map(Number)] : p.map(Number);
     return h > 23 || m > 59 || s > 59 ? null : ((d * 24 + h) * 60 + m) * 60 + s;
   }
+  const toggle = (list, i) => (list.includes(i) ? list.filter((x) => x !== i) : [...list, i]);
   const press = (el, on) => el.setAttribute("aria-pressed", on);
 
   // ---- Learning and planning
@@ -291,8 +294,7 @@
     const g = e.target.closest(".spot");
     if (!g || (e.type !== "click" && e.key !== "Enter" && e.key !== " ")) return;
     e.preventDefault();
-    const i = +g.dataset.s, list = state.goal.spawns;
-    state.goal.spawns = list.includes(i) ? list.filter((x) => x !== i) : [...list, i];
+    state.goal.spawns = toggle(state.goal.spawns, +g.dataset.s);
     goalChanged();
   };
   $("wanted").onclick = chooseWanted;
@@ -323,7 +325,7 @@
     const s = state.seen;
     for (const b of $("who").children) press(b, s.character === +b.dataset.c);
     for (const b of document.querySelectorAll("#need button, #see button, #found button")) press(b, String(s.parts[b.dataset.p]) === b.dataset.v);
-    for (const g of $("room").querySelectorAll(".spot")) press(g, s.spawn === +g.dataset.s);
+    for (const g of $("room").querySelectorAll(".spot")) press(g, s.spawn.includes(+g.dataset.s));
     if (document.activeElement !== $("seed")) $("seed").value = s.seed ?? "";
   }
   function seenChanged() { store(); drawForm(); drawResult(); }
@@ -339,7 +341,7 @@
     const g = e.target.closest(".spot");
     if (g && (e.type === "click" || e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
-      state.seen.spawn = state.seen.spawn === +g.dataset.s ? null : +g.dataset.s;
+      state.seen.spawn = toggle(state.seen.spawn, +g.dataset.s);
       seenChanged();
     }
   };

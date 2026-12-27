@@ -2,7 +2,7 @@
 //
 // Black Ops 2 seeds its random numbers from the PC's uptime in milliseconds when Die Rise loads or
 // fast-restarts. Everything the page predicts comes from fixed positions ("rolls") after that seed.
-// Checked against 15 logged Die Rise loads on Plutonium.
+// Checked against 19 logged Die Rise loads on Plutonium.
 (function (root) {
   const MUL = 214013, ADD = 2531011;
   const WINDS = ["north", "south", "east", "west"]; // the order the game's script lists them in
@@ -109,7 +109,14 @@
     return w;
   }
 
-  // sync: { offset, reach }; tries: [{ at, seen }], both on the page's clock.
+  // A restart at any moment: the player tells the page afterwards, so `at` is only a rough time. The restart
+  // may lie from EARLY ms before it to LATE ms after it.
+  const EARLY = 3000, LATE = 400;
+  // How likely each gap is, for reading a restart back: a quarter of them right at the tap, the rest anywhere.
+  const GAP = new Float64Array(EARLY + LATE + 1);
+  for (let i = 0; i < GAP.length; i++) GAP[i] = 0.75 / GAP.length + 0.25 * Math.exp(-(((i - EARLY) / 150) ** 2) / 2) / 376;
+
+  // sync: { offset, reach }; tries: [{ at, seen, loose }], both on the page's clock.
   // Returns the chance of each offset for each spread.
   function learn(sync, tries, now) {
     const lo = Math.round(sync.offset - sync.reach), n = 2 * sync.reach + 1;
@@ -117,11 +124,22 @@
     const newest = tries.length ? tries[tries.length - 1].at : now;
     let matches = Infinity;
     for (const t of tries) {
-      const pad = 260, hit = new Uint8Array(n + 2 * pad), at = Math.round(t.at);
+      const pad = t.loose ? EARLY + LATE : 260, hit = new Uint8Array(n + 2 * pad), at = Math.round(t.at);
       let count = 0;
       for (let i = 0; i < hit.length; i++) count += hit[i] = fits((at + lo + i - pad) >>> 0, t.seen) ? 1 : 0;
       matches = count;
       const base = Math.max(count / hit.length, 1 / 4000);
+      if (t.loose) {
+        // Every gap counts the same here, so a habit of tapping late can't pass for exact timing.
+        const p = new Float64Array(n);
+        for (let i = 0; i < hit.length; i++) {
+          if (!hit[i]) continue;
+          const a = Math.max(0, i - pad - LATE), b = Math.min(n - 1, i - pad + EARLY);
+          for (let x = a; x <= b; x++) p[x] += 1 / GAP.length;
+        }
+        for (const row of log) for (let i = 0; i < n; i++) row[i] += Math.log((1 - MISTAKE) * p[i] + MISTAKE * base);
+        continue;
+      }
       SPREADS.forEach((sd, k) => {
         const wide = Math.min(74, Math.hypot(sd, DRIFT * (newest - t.at)));
         const w = bell(wide), r = (w.length - 1) / 2;
@@ -158,6 +176,16 @@
     return { lo: model.lo - pad, w };
   }
 
+  // The same forecast for a restart that was only tapped in afterwards.
+  function loosen(f) {
+    const w = new Float64Array(f.w.length + GAP.length - 1);
+    for (let i = 0; i < f.w.length; i++) {
+      if (f.w[i] < 1e-8) continue;
+      for (let j = 0; j < GAP.length; j++) w[i + j] += f.w[i] * GAP[j];
+    }
+    return { lo: f.lo - EARLY, w };
+  }
+
   // How well the timing is known: the narrowest stretch that holds 80% of the chance, in ms.
   function width(f) {
     let best = f.w.length, a = 0, sum = 0;
@@ -177,51 +205,45 @@
     while (i < f.w.length - 1 && (sum += f.w[i]) < 0.5) i++;
     return i;
   }
-  // The best moments to press within each time limit. Limits are ms after `from`, rising.
-  // best: the highest chance, counting every nearby millisecond. runs: the most good milliseconds in a
-  // row, pressed at the middle of the run. Both are lists of { at, chance }, and runs add a length.
+  // The moments to aim for: the middle of a stretch of 4 or 5 good milliseconds in a row. Longer stretches are
+  // left out on purpose. For each length this gives the one with the best chance within each time limit, where
+  // the chance counts every nearby millisecond too. If a goal has no such stretch, the closest length is used.
+  // Limits are ms after `from`, rising. Returns { runs: [{ at, chance, length }], base }.
+  const LENGTHS = [5, 4];
   function plan(f, goal, from, limits) {
     from = Math.ceil(from);
-    const keep = [];
-    let top = 0;
+    let top = 0, kept = 0, first = -1, last = 0;
     for (const v of f.w) if (v > top) top = v;
-    let kept = 0;
-    for (let i = 0; i < f.w.length; i++) if (f.w[i] > top * 0.002) { keep.push(i); kept += f.w[i]; }
-    const first = keep[0], span = keep[keep.length - 1] - first + 1;
-    const w = f.w.subarray(first, first + span);
+    for (let i = 0; i < f.w.length; i++) if (f.w[i] > top * 0.002) { if (first < 0) first = i; last = i; kept += f.w[i]; }
+    const span = last - first + 1, w = f.w.subarray(first, last + 1), aim = middle(f) - first;
     const total = limits[limits.length - 1], hit = new Uint8Array(total + span);
     let hits = 0;
     for (let i = 0; i < hit.length; i++) hits += hit[i] = meets((from + f.lo + first + i) >>> 0, goal) ? 1 : 0;
     const base = hits / hit.length;
-    const out = [];
-    let best = -1, at = 0, l = 0;
-    // Spread each good seed over the moments that could reach it, then read off the peaks.
-    const p = new Float32Array(total);
-    for (let i = 0; i < hit.length; i++) {
-      if (!hit[i]) continue;
-      const a = Math.max(0, i - total + 1), b = Math.min(span - 1, i);
-      for (let j = a; j <= b; j++) p[i - j] += w[j];
+    if (base === 1) return { runs: [], base };
+    // Every complete stretch, by length: where its middle would be pressed.
+    const found = new Map();
+    for (let i = aim, len = 0; i < hit.length; i++) {
+      if (hit[i]) { len++; continue; }
+      const j = i - 1 - Math.floor(len / 2) - aim;
+      if (len && j >= 0 && j < total && i - len > 0 && !hit[i - len - 1]) found.has(len) ? found.get(len).push(j) : found.set(len, [j]);
+      len = 0;
     }
-    for (let i = 0; i < total; i++) {
-      if (p[i] > best) { best = p[i]; at = i; }
-      if (i + 1 === limits[l]) { out.push({ at: from + at, chance: best + (1 - kept) * base }); l++; }
-    }
-    const runs = [], aim = middle(f) - first;
-    let run = null, len = 0;
-    l = 0;
-    for (let i = aim; i < aim + total; i++) {
-      if (hit[i]) len++;
-      if (len && (!hit[i] || i + 1 === aim + total)) {
-        const end = hit[i] ? i : i - 1, j = end - Math.floor(len / 2) - aim;
-        if (j >= 0 && (!run || len > run.length || (len === run.length && p[j] > run.p))) run = { at: from + j, p: p[j], length: len };
-        len = 0;
+    let lengths = LENGTHS.filter((n) => found.has(n));
+    if (!lengths.length) lengths = [...found.keys()].sort((a, b) => (a > 5) - (b > 5) || (a > 5 ? a - b : b - a)).slice(0, 1);
+    const runs = [];
+    for (const length of lengths) {
+      let best = null, l = 0;
+      const close = () => { if (best && runs[runs.length - 1] !== best) runs.push(best); };
+      for (const j of found.get(length)) {
+        while (j >= limits[l]) { close(); l++; }
+        let p = (1 - kept) * base;
+        for (let i = 0; i < span; i++) if (hit[j + i]) p += w[i];
+        if (!best || p > best.chance) best = { at: from + j, chance: p, length };
       }
-      if (i - aim + 1 === limits[l]) {
-        if (run) runs.push({ at: run.at, chance: run.p + (1 - kept) * base, length: run.length });
-        l++;
-      }
+      close();
     }
-    return { best: out, runs, base };
+    return { runs, base };
   }
 
   // The seeds that fit one restart, most likely first: [{ seed, chance }].
@@ -238,7 +260,7 @@
     return out.sort((a, b) => b.chance - a.chance);
   }
 
-  const api = { WINDS, SPAWNS, POWER, towerOf, partsOf, characterOf, spawnOf, onPower, meets, fits, learn, forecast, middle, width, typicalSpread, plan, explain };
+  const api = { WINDS, SPAWNS, POWER, towerOf, partsOf, characterOf, spawnOf, onPower, meets, fits, learn, forecast, loosen, middle, width, typicalSpread, plan, explain };
   if (typeof module !== "undefined") module.exports = api;
   else root.DieRise = api;
 })(this);

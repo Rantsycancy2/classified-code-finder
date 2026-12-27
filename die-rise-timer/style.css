@@ -56,6 +56,7 @@ main { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .marks .aim { box-shadow: 0 -10px 0 -1px var(--red); }
 .now .aim { box-shadow: 0 -10px 0 -1px #14211f; }
 #strip p { margin: 6px 0 0; }
+#anytime p { margin: 6px 0 0; }
 .known { margin: 0 0 auto; }
 
 /* Controls */

@@ -27,6 +27,10 @@
           <p>Each mark is 1 ms, from 30 early to 30 late. Tall marks give your RNG.</p>
         </div>
         <button id="stop" type="button" hidden>Stop</button>
+        <div id="anytime" hidden>
+          <button id="random" type="button">I just restarted</button>
+          <p>For a restart at any moment. Press it as you restart, or within 3 seconds after.</p>
+        </div>
         <p id="known" class="known"></p>
       </section>
 
@@ -77,6 +81,10 @@
         <div id="who" class="chips"></div>
         <h3>Parts in the spawn room</h3>
         <div id="see"></div>
+        <details>
+          <summary>Parts you found elsewhere</summary>
+          <div id="found"></div>
+        </details>
         <label for="seed" class="line">Exact seed, if a practice script shows it<input id="seed" inputmode="numeric" autocomplete="off" /></label>
         <div id="result" class="result" role="status"></div>
         <div class="acts">
@@ -113,15 +121,15 @@
         </p>
         <p>
           Good milliseconds in a row are short because of how the game’s formula works: at most 8 for the power floor
-          rule and about 2 to 5 for one exact tower order. “Best odds” counts every good millisecond near your press, so it is never
-          worse than aiming for the longest run.
+          rule and about 2 to 5 for one exact tower order. The page offers stretches of 4 or 5, or the closest it can
+          find. Each chance also counts the other good milliseconds near your press.
         </p>
         <p>
-          The first few restarts are for learning. After about five saved restarts it usually knows when your press
-          lands. Sync again after your PC sleeps or restarts.
+          The first few restarts are for learning. After about five saved timed restarts it usually knows when your
+          press lands. Restarts at any other moment can be read back too, but they teach it very little. Sync again after your PC sleeps or restarts.
         </p>
         <p>
-          The setup formula matched 15 logged loads on Plutonium. The timer itself has been tested in simulation, not in
+          The setup formula matched 19 logged loads on Plutonium. The timer itself has been tested in simulation, not in
           a real run. It can’t see your game or your PC’s clock, and everything stays in this browser. Check your
           leaderboard’s rules on RNG manipulation before a run.
         </p>

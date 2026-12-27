@@ -5,7 +5,7 @@
     <title>Classified code finder</title>
     <meta
       name="description"
-      content="A calculator for the four code panel codes on the Black Ops 4 Zombies map Classified. The player types the four numbers on the War Room panel and two codes they found, and it works out the other two, with the hits needed for each number. Red and white page with black number drums. Also called a Winter's Howl code calculator or RNG helper."
+      content="A calculator for the four code panel codes on the Black Ops 4 Zombies map Classified. The player types the four numbers on the War Room panel and one or two codes they found, with their PC uptime if they have it, and it works out the rest, with the hits needed for each number. Red and white page with black number drums. Also called a Winter's Howl code calculator or RNG helper."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link
@@ -18,7 +18,7 @@
     <main>
       <section class="ask">
         <h1>Classified code finder</h1>
-        <p>Find two codes and get the other two, for Black Ops 4 Zombies.</p>
+        <p>Find one or two codes and get the rest, for Black Ops 4 Zombies.</p>
         <div class="field">
           <label for="dials">Numbers on the code panel</label>
           <p class="hint">War Room, lower level. Read them left to right before anyone hits the panel.</p>
@@ -33,7 +33,9 @@
         </div>
         <fieldset class="field">
           <legend>Codes you have found</legend>
-          <p class="hint">Codes 1 and 2 are enough. Any others work too. Use ? for a digit you can’t read.</p>
+          <p class="hint">
+            Codes 1 and 2 are enough, or one code with your uptime. Use ? for a digit you can’t read.
+          </p>
           <div class="codes">
             <label for="code1"
               >1 Shi No Numa<br />by spawn<input id="code1" maxlength="4" autocomplete="off"
@@ -49,12 +51,27 @@
             /></label>
           </div>
         </fieldset>
+        <div class="field">
+          <label for="uptime">PC uptime at the reset (optional)</label>
+          <p class="hint">Task Manager, Performance, CPU, Up time. Read it at the same moment every game.</p>
+          <input
+            id="uptime"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="5:07:49:47"
+            aria-describedby="status"
+          />
+        </div>
         <button id="new" type="button">New game</button>
       </section>
       <section class="out">
         <h2>Enter these on the panel</h2>
         <p id="status" role="status"></p>
         <div id="sets"></div>
+        <div class="foot" id="timing-line" hidden>
+          <p id="timing"></p>
+          <button id="forget" type="button" hidden>Forget timing</button>
+        </div>
       </section>
     </main>
     <section class="more">
@@ -63,46 +80,58 @@
         <ol>
           <li>Read the four numbers on the code panel and type them in.</li>
           <li>Add code 1 from the portraits by spawn and code 2 from the desk in the Main Offices.</li>
+          <li>To skip one of those codes, type your PC uptime from when you reset the map, to the second.</li>
           <li>
             Turn the power on. Hit each number the times shown, then press the panel’s button after every
             code.
           </li>
           <li>If two sets show and a code lights red, start over with the second set.</li>
+          <li>
+            If you use uptime, press “This set worked” when a set opens the crate. The page learns your
+            timing.
+          </li>
         </ol>
       </div>
       <div>
-        <h2>How often only one set fits</h2>
-        <!-- Counted over 43 million seeds. -->
+        <h2>How often the first set is right</h2>
+        <!-- Counted from the game’s formula, not from played games. -->
         <div class="bar">
-          <span>2 digits</span>
-          <div class="track"><i style="width: 48%">48%</i></div>
+          <span>Codes 1 and 2, no uptime</span>
+          <div class="track"><i style="width: 98%">98%</i></div>
         </div>
         <div class="bar">
-          <span>3 digits</span>
-          <div class="track"><i style="width: 79%">79%</i></div>
+          <span>Code 1, uptime within 1 s</span>
+          <div class="track"><i style="width: 99%">99%</i></div>
         </div>
         <div class="bar">
-          <span>4 digits</span>
-          <div class="track"><i style="width: 97%">97%</i></div>
+          <span>Code 1, uptime within 5 s</span>
+          <div class="track"><i style="width: 67%">67%</i></div>
         </div>
-        <p>
-          By how much of code 2 you have, with the panel numbers and code 1. With both codes in full, the
-          other 3% almost always leave two sets, and the page shows both.
-        </p>
+        <div class="bar">
+          <span>Code 2, uptime within 1 s</span>
+          <div class="track"><i style="width: 88%">88%</i></div>
+        </div>
+        <div class="bar">
+          <span>Code 2, uptime within 5 s</span>
+          <div class="track"><i style="width: 72%">72%</i></div>
+        </div>
+        <p>All with the panel numbers. The uptime figures are for once your timing is learned.</p>
       </div>
       <div>
         <h2>Where the codes come from</h2>
         <p>
           When the map loads, the game picks one of about 4.3 billion starting points for its random numbers.
           The panel numbers and the four codes come one after another from it, so a few of them are enough to
-          work out the rest. The page checks every starting point that could give your numbers.
+          work out the rest. That starting point comes from a Windows timer, so your uptime helps narrow it
+          down too.
         </p>
       </div>
       <div>
         <h2>Good to know</h2>
         <p>
-          The formula matched six logged solo loads on one PC. Co-op is untested. Your numbers stay in this
-          browser, and the page can’t see your game. Check your leaderboard’s rules before using it in a run.
+          The formula matched six logged solo loads on one PC. Co-op is untested. Your numbers and saved
+          timing stay in this browser. The page can’t see your game or your PC’s clock. Check your
+          leaderboard’s rules before using it in a run.
         </p>
       </div>
     </section>

@@ -54,7 +54,7 @@ h3 {
   font-size: 21px;
   line-height: 1.15;
   font-weight: 600;
-  margin: 0 0 12px;
+  margin: 0;
 }
 p {
   margin: 0;
@@ -68,9 +68,6 @@ main {
 }
 .ask,
 .out,
-
-/* Help and the accuracy bars */
-/* Help and the accuracy bars */
 .more {
   padding: clamp(22px, 3.4vw, 48px) max(16px, 3.4vw);
 }
@@ -179,6 +176,14 @@ button:disabled {
   border-top: 2px solid var(--rule);
   padding: 16px 0 18px;
 }
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
 .row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -218,6 +223,24 @@ button:disabled {
   letter-spacing: 0.08em;
 }
 
+/* Timing line under the results */
+.foot {
+  border-top: 2px solid var(--rule);
+  padding-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.foot p {
+  flex: 1 1 260px;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* Help and the accuracy bars */
 .more {
   border-top: 2px solid var(--rule);
   display: grid;
@@ -240,7 +263,7 @@ li + li {
 }
 .bar {
   display: grid;
-  grid-template-columns: 4.2em 1fr;
+  grid-template-columns: 12em 1fr;
   gap: 10px;
   align-items: center;
   margin-top: 8px;

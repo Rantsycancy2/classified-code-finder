@@ -27,7 +27,7 @@ function rollCodes(stateAfterPanel, typedCodes) {
 }
 
 // Tries every state that could have produced the first panel number, and keeps those that
-// also produce the other three panel numbers and the typed codes. Returns a list of code sets.
+// also produce the other three panel numbers and the typed codes.
 //
 // The first panel number depends only on the state's top 15 bits. The page has already worked out
 // which top-bit values give the right number, and this copy checks those from `from` up to `to`.
@@ -49,7 +49,7 @@ function search({ panel, typedCodes, from, to }) {
       if (rollFromState(fourthState, 10) !== panel[3]) continue;
 
       const codes = rollCodes(fourthState, typedCodes);
-      if (codes) matches.push(codes);
+      if (codes) matches.push({ seed: seedFromPanelState(previousState(firstState)), codes });
     }
   }
   return matches;

@@ -1,0 +1,306 @@
+/* Colours, as light-dark(light theme, dark theme) */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #1d1413);
+  --ink: light-dark(#1b1413, #f6edeb);
+  --soft: light-dark(#5d4f4c, #c3b1ad);
+  --rule: light-dark(#d9cfcc, #4a3532);
+  --red: light-dark(#a3171c, #7f1418);
+  --on: #fff;
+  --drum: #171211;
+  --accent: light-dark(#a3171c, #ff9a8f);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Basics */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 Barlow,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+.drums,
+input {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+h1 {
+  font-size: clamp(34px, 5vw, 50px);
+  line-height: 1.05;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+h2 {
+  font-size: 27px;
+  line-height: 1.1;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+h3 {
+  font-size: 21px;
+  line-height: 1.15;
+  font-weight: 600;
+  margin: 0;
+}
+p {
+  margin: 0;
+  max-width: 66ch;
+}
+
+/* Layout: red input side, results side, then the help below */
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.ask,
+.out,
+
+/* Help and the accuracy bars */
+.more {
+  padding: clamp(22px, 3.4vw, 48px) max(16px, 3.4vw);
+}
+.ask {
+  background: var(--red);
+  color: var(--on);
+}
+
+/* Input boxes */
+.field {
+  margin-top: 22px;
+}
+label,
+.field legend {
+  display: block;
+  font-weight: 600;
+  font-size: 17px;
+  padding: 0;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.hint {
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+input {
+  width: 100%;
+  height: 54px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border: 2px solid var(--drum);
+  border-radius: 4px;
+  background: #fff;
+  color: #171211;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+input::placeholder {
+  color: #8d7f7c;
+  font-weight: 500;
+}
+.codes {
+  display: grid;
+  align-items: end;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.codes label {
+  font-size: 14.5px;
+  line-height: 1.25;
+  font-weight: 500;
+  margin-top: 8px;
+}
+.codes input {
+  font-size: 24px;
+  padding: 0 6px;
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+
+/* Buttons */
+button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font:
+    600 16px Barlow,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+button:hover {
+  text-decoration: underline;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.ask :focus-visible {
+  outline-color: #fff;
+}
+.ask button {
+  margin-top: 22px;
+}
+
+/* Results: the sets of codes and their number drums */
+#status {
+  font-size: 18px;
+  font-weight: 600;
+  min-height: 54px;
+  margin-top: 6px;
+}
+.set {
+  border-top: 2px solid var(--rule);
+  padding: 16px 0 18px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.drums {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  background: var(--drum);
+  border-radius: 4px;
+  padding: 4px;
+  margin: 4px 0;
+}
+.drums b {
+  background: linear-gradient(#2b2321, #4a3f3c 50%, #2b2321);
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+  font-size: clamp(26px, 3.6vw, 46px);
+  line-height: 1.35;
+}
+.second .drums b {
+  font-size: clamp(22px, 2.6vw, 32px);
+}
+.name,
+.hits {
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.hits {
+  color: var(--soft);
+}
+.hits strong {
+  color: var(--ink);
+  font-size: 17px;
+  letter-spacing: 0.08em;
+}
+
+/* Timing line under the results */
+.foot {
+  border-top: 2px solid var(--rule);
+  padding-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.foot p {
+  flex: 1 1 260px;
+}
+.more {
+  border-top: 2px solid var(--rule);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(24px, 4vw, 64px);
+}
+.more p,
+.more li {
+  color: var(--soft);
+}
+.more p {
+  margin-top: 8px;
+}
+ol {
+  margin: 10px 0 0;
+  padding-left: 1.2em;
+}
+li + li {
+  margin-top: 6px;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 4.2em 1fr;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+}
+.track {
+  background: var(--rule);
+  height: 30px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  color: #fff;
+  font-style: normal;
+  font-weight: 600;
+  padding-left: 10px;
+  line-height: 30px;
+}
+
+/* Narrow windows and phones */
+@media (max-width: 860px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .codes,
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .drums b {
+    font-size: 36px;
+  }
+  .second .drums b {
+    font-size: 28px;
+  }
+  .more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
